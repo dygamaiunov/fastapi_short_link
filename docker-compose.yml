@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fastapi_short_link_postgres
+    environment:
+      POSTGRES_DB: shortener
+      POSTGRES_USER: short_user
+      POSTGRES_PASSWORD: short_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U short_user -d shortener"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: fastapi_short_link_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    container_name: fastapi_short_link_app
+    ports:
+      - "8000:8000"
+    environment:
+      DB_URL: postgresql+asyncpg://short_user:short_pass@postgres:5432/shortener
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: "5884bf54a844bb76396b6cf01a00a536"
+      JWT_ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRES: 60
+      INACTIVE_DAYS: 30
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+volumes:
+  pg_data:
+  redis_data:
