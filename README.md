@@ -19,7 +19,7 @@ API-сервис сокращения ссылок на FastAPI с поддер�
 docker-compose up --build
 ```
 
-Сервис будет доступен по адресу `http://localhost:8000`.
+Сервис будет доступен по адресу `https://fastapi-short-link-app.onrender.com`
 
 ### Локально
 
